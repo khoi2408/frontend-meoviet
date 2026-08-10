@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /create-post
+
+Sitemap: https://meoviet.vn/sitemap.xml
