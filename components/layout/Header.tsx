@@ -64,12 +64,8 @@ export function Header({
   };
 
   const handleLogout = () => {
-    logout();
     setDropdownOpen(false);
-    router.push('/');
-    if (typeof window !== 'undefined') {
-      window.location.reload();
-    }
+    logout();
   };
 
   const activeModeColor = resolvedTheme === 'black' ? '#8B5CF6' : resolvedTheme === 'blue' ? '#2065D1' : '#FF8A00';

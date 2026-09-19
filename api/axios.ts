@@ -2,12 +2,19 @@ import axios from 'axios';
 import { queryClient } from './query-client';
 
 let accessToken: string | null = null;
+let isLoggingOut = false;
 
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
 };
 
 export const getAccessToken = () => accessToken;
+
+export const setIsLoggingOut = (val: boolean) => {
+  isLoggingOut = val;
+};
+
+export const getIsLoggingOut = () => isLoggingOut;
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -58,11 +65,16 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Handle 401 Unauthorized errors (excluding login and refresh routes to avoid loops)
+    // Handle 401 Unauthorized errors (excluding login, refresh, logout routes or when logging out)
     if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isLoggingOut) {
+        return Promise.reject(error);
+      }
+
       const isAuthRoute =
         originalRequest.url?.includes('/auth/login') ||
-        originalRequest.url?.includes('/auth/refresh');
+        originalRequest.url?.includes('/auth/refresh') ||
+        originalRequest.url?.includes('/auth/logout');
 
       if (isAuthRoute) {
         return Promise.reject(error);
